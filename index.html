@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Vendas & Pagamentos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 16px;
+    }
+    .container {
+      max-width: 600px;
+      width: 100%;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      padding: 20px 18px 30px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0b2b4a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      letter-spacing: -0.5px;
+      border-left: 6px solid #2a7de1;
+      padding-left: 14px;
+    }
+    h1 small {
+      font-size: 1rem;
+      font-weight: 400;
+      color: #4a6f8e;
+      margin-left: auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0, 20, 40, 0.04);
+      border: 1px solid #e9edf4;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .field-group label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: #1f3a57;
+      letter-spacing: 0.3px;
+    }
+    .field-group input, 
+    .field-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid #dce3ec;
+      border-radius: 16px;
+      font-size: 1rem;
+      background: #fafcff;
+      transition: 0.2s;
+      outline: none;
+    }
+    .field-group input:focus, 
+    .field-group select:focus {
+      border-color: #2a7de1;
+      box-shadow: 0 0 0 3px rgba(42, 125, 225, 0.2);
+      background: white;
+    }
+    .inline-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .inline-group .field-group {
+      flex: 1 1 120px;
+    }
+    .btn {
+      background: #1f3a57;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 16px 20px;
+      border-radius: 40px;
+      font-size: 1rem;
+      width: 100%;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: #2a7de1;
+      box-shadow: 0 6px 14px rgba(42, 125, 225, 0.25);
+    }
+    .btn-primary:active {
+      transform: scale(0.97);
+      background: #1a5fb0;
+    }
+    .btn-success {
+      background: #0f973d;
+    }
+    .btn-success:active {
+      background: #0b7a2f;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #bcc9db;
+      color: #1f3a57;
+    }
+    .btn-outline:active {
+      background: #eef3f9;
+    }
+    .venda-item {
+      background: white;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid #e6ecf5;
+      transition: 0.15s;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .venda-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .venda-nome {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #0b2b4a;
+    }
+    .venda-status {
+      background: #eef3f9;
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #1f3a57;
+      letter-spacing: 0.3px;
+    }
+    .venda-detalhes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.9rem;
+      color: #2c4b6a;
+      margin: 8px 0 6px;
+    }
+    .venda-detalhes span {
+      background: #f2f6fd;
+      padding: 3px 12px;
+      border-radius: 30px;
+    }
+    .venda-pagamento {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed #dbe2ed;
+    }
+    .btn-marcar {
+      background: #eef3f9;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: #1f3a57;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: 0.15s;
+      border: 1px solid transparent;
+    }
+    .btn-marcar:active {
+      background: #d5e0ef;
+    }
+    .btn-marcar.pago {
+      background: #0f973d;
+      color: white;
+      border-color: #0f973d;
+    }
+    .btn-marcar.pix {
+      background: #6f4f9e;
+      color: white;
+      border-color: #6f4f9e;
+    }
+    .btn-marcar.parcela {
+      background: #e68a2e;
+      color: white;
+      border-color: #e68a2e;
+    }
+    .badge-pago {
+      background: #0f973d20;
+      color: #0f973d;
+      font-weight: 600;
+      padding: 2px 12px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+    }
+    .badge-pix {
+      background: #6f4f9e20;
+      color: #6f4f9e;
+    }
+    .parcelas-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+    .parcela-btn {
+      background: #f0f4fe;
+      border: 1px solid #d2def0;
+      border-radius: 30px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1f3a57;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .parcela-btn.paga {
+      background: #0f973d;
+      color: white;
+      border-color: #0f973d;
+    }
+    .parcela-btn:active {
+      transform: scale(0.94);
+    }
+    .vazio {
+      text-align: center;
+      color: #7f96b0;
+      padding: 30px 10px;
+      font-size: 1rem;
+    }
+    .footer-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .footer-actions .btn {
+      flex: 1;
+      min-width: 100px;
+    }
+    #listaVendas {
+      margin-top: 6px;
+    }
+    .valor-total {
+      font-weight: 700;
+      color: #0b2b4a;
+    }
+    /* ajustes mobile */
+    @media (max-width: 480px) {
+      .container { padding: 16px 12px; }
+      .inline-group .field-group { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <h1>
+    📋 Vendas
+    <small>controle</small>
+  </h1>
+
+  <!-- FORMULÁRIO -->
+  <div class="card">
+    <div class="form-row">
+      <div class="field-group">
+        <label>Nome do cliente</label>
+        <input type="text" id="nomeCliente" placeholder="Ex: Maria Silva" />
+      </div>
+      <div class="field-group">
+        <label>Endereço</label>
+        <input type="text" id="enderecoCliente" placeholder="Rua, nº, bairro" />
+      </div>
+      <div class="inline-group">
+        <div class="field-group">
+          <label>Telefone</label>
+          <input type="text" id="telefoneCliente" placeholder="(11) 99999-9999" />
+        </div>
+        <div class="field-group">
+          <label>Quantidade</label>
+          <input type="number" id="quantidadeProduto" value="1" min="1" step="1" />
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Forma de pagamento</label>
+        <select id="formaPagamento">
+          <option value="pix">PIX</option>
+          <option value="cartao" selected>Cartão (parcelado)</option>
+          <option value="dinheiro">Dinheiro / à vista</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>Valor total (R$)</label>
+        <input type="number" id="valorVenda" step="0.01" min="0" placeholder="0,00" />
+      </div>
+      <button class="btn btn-primary" id="btnAdicionar">➕ Adicionar venda</button>
+    </div>
+  </div>
+
+  <!-- LISTA DE VENDAS -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;">
+    <h2 style="font-size: 1.2rem; color: #1f3a57;">📦 Vendas registradas</h2>
+    <span id="contadorVendas" style="background: #e9edf4; padding: 4px 14px; border-radius: 40px; font-size:0.9rem;">0</span>
+  </div>
+  <div id="listaVendas">
+    <!-- as vendas serão inseridas aqui via JS -->
+    <div class="vazio">Nenhuma venda adicionada.</div>
+  </div>
+
+  <!-- BOTÕES EXTRAS -->
+  <div class="footer-actions">
+    <button class="btn btn-outline" id="btnExemplo">📥 Carregar exemplo</button>
+    <button class="btn btn-outline" id="btnLimpar">🗑️ Limpar tudo</button>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // ----- ESTADO -----
+    let vendas = [];
+
+    // elementos DOM
+    const nomeInput = document.getElementById('nomeCliente');
+    const enderecoInput = document.getElementById('enderecoCliente');
+    const telefoneInput = document.getElementById('telefoneCliente');
+    const quantidadeInput = document.getElementById('quantidadeProduto');
+    const formaPagamento = document.getElementById('formaPagamento');
+    const valorInput = document.getElementById('valorVenda');
+    const btnAdicionar = document.getElementById('btnAdicionar');
+    const listaVendasDiv = document.getElementById('listaVendas');
+    const contadorSpan = document.getElementById('contadorVendas');
+    const btnExemplo = document.getElementById('btnExemplo');
+    const btnLimpar = document.getElementById('btnLimpar');
+
+    // helpers
+    function gerarId() { return Date.now() + Math.random().toString(36).slice(2, 8); }
+
+    // ----- RENDER -----
+    function renderizarVendas() {
+      if (vendas.length === 0) {
+        listaVendasDiv.innerHTML = `<div class="vazio">Nenhuma venda adicionada.</div>`;
+        contadorSpan.textContent = '0';
+        return;
+      }
+
+      let html = '';
+      vendas.forEach((venda, index) => {
+        const totalParcelas = venda.parcelas ? venda.parcelas.length : 0;
+        const parcelasPagas = venda.parcelas ? venda.parcelas.filter(p => p.paga).length : 0;
+
+        // status resumido
+        let statusTexto = '';
+        if (venda.forma === 'pix') {
+          statusTexto = venda.pago ? '✅ Pago (PIX)' : '⏳ Aguardando PIX';
+        } else if (venda.forma === 'cartao') {
+          const total = venda.parcelas ? venda.parcelas.length : 0;
+          const pagas = venda.parcelas ? venda.parcelas.filter(p => p.paga).length : 0;
+          statusTexto = total > 0 ? `💳 ${pagas}/${total} parcelas` : 'Cartão (sem parcelas)';
+          if (pagas === total && total > 0) statusTexto = '✅ Cartão quitado';
+        } else {
+          statusTexto = venda.pago ? '✅ Pago' : '⏳ Pendente';
+        }
+
+        // inicio item
+        html += `<div class="venda-item" data-id="${venda.id}">`;
+        html += `<div class="venda-header">
+          <span class="venda-nome">${escapeHtml(venda.nome) || 'Cliente'}</span>
+          <span class="venda-status">${statusTexto}</span>
+        </div>`;
+
+        html += `<div class="venda-detalhes">
+          <span>📍 ${escapeHtml(venda.endereco) || '—'}</span>
+          <span>📞 ${escapeHtml(venda.telefone) || '—'}</span>
+          <span>📦 ${venda.quantidade || 1}x</span>
+          <span class="valor-total">R$ ${venda.valor ? venda.valor.toFixed(2) : '0,00'}</span>
+        </div>`;
+
+        // área de pagamento
+        html += `<div class="venda-pagamento">`;
+
+        // BOTÃO DE MARCAÇÃO GERAL (pago / pix)
+        if (venda.forma === 'pix') {
+          const pago = venda.pago || false;
+          html += `<button class="btn-marcar ${pago ? 'pago' : ''}" data-acao="togglePix" data-id="${venda.id}">
+            ${pago ? '✅ PIX pago' : '💰 Marcar PIX pago'}
+          </button>`;
+        } else if (venda.forma === 'cartao') {
+          // exibe parcelas
+          const parcelas = venda.parcelas || [];
+          html += `<div class="parcelas-box">`;
+          parcelas.forEach((parc, idx) => {
+            const paga = parc.paga || false;
+            html += `<button class="parcela-btn ${paga ? 'paga' : ''}" data-acao="toggleParcela" data-id="${venda.id}" data-parcela="${idx}">
+              ${idx+1}${paga ? '✓' : ''}
+            </button>`;
+          });
+          if (parcelas.length === 0) {
+            html += `<span style="font-size:0.8rem; color:#6f8aa8;">sem parcelas</span>`;
+          }
+          html += `</div>`;
+        } else {
+          // dinheiro / avista
+          const pago = venda.pago || false;
+          html += `<button class="btn-marcar ${pago ? 'pago' : ''}" data-acao="togglePago" data-id="${venda.id}">
+            ${pago ? '✅ Pago' : '💵 Marcar como pago'}
+          </button>`;
+        }
+
+        // botão remover venda
+        html += `<button class="btn-marcar" data-acao="removerVenda" data-id="${venda.id}" style="margin-left:auto; background:#fee9e9; color:#b33;">🗑️</button>`;
+        html += `</div>`; // fecha venda-pagamento
+        html += `</div>`; // fecha venda-item
+      });
+
+      listaVendasDiv.innerHTML = html;
+      contadorSpan.textContent = vendas.length;
+    }
+
+    // escape simples
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text).replace(/[&<>"]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;';
+        return m;
+      });
+    }
+
+    // ----- ADICIONAR VENDA -----
+    function adicionarVenda() {
+      const nome = nomeInput.value.trim() || 'Cliente';
+      const endereco = enderecoInput.value.trim();
+      const telefone = telefoneInput.value.trim();
+      const quantidade = parseInt(quantidadeInput.value, 10) || 1;
+      const forma = formaPagamento.value;
+      let valor = parseFloat(valorInput.value.replace(',', '.'));
+      if (isNaN(valor) || valor < 0) valor = 0;
+
+      // construir objeto venda
+      const novaVenda = {
+        id: gerarId(),
+        nome,
+        endereco,
+        telefone,
+        quantidade,
+        forma,
+        valor,
+        pago: false,       // usado para pix e dinheiro
+        parcelas: [],      // array { paga: boolean }
+      };
+
+      // se cartão, gerar parcelas baseado no valor (exemplo: até 3x)
+      if (forma === 'cartao') {
+        const parcelasCount = Math.min(3, Math.max(1, Math.ceil(valor / 30))); // lógica simples
+        const parcelasArray = [];
+        for (let i = 0; i < parcelasCount; i++) {
+          parcelasArray.push({ paga: false });
+        }
+        novaVenda.parcelas = parcelasArray;
+        novaVenda.pago = false; 
+      } else if (forma === 'pix') {
+        novaVenda.pago = false; // inicia não pago
+        novaVenda.parcelas = [];
+      } else { // dinheiro
+        novaVenda.pago = false;
+        novaVenda.parcelas = [];
+      }
+
+      vendas.push(novaVenda);
+      renderizarVendas();
+
+      // limpar campos (opcional)
+      nomeInput.value = '';
+      enderecoInput.value = '';
+      telefoneInput.value = '';
+      quantidadeInput.value = '1';
+      valorInput.value = '';
+      formaPagamento.value = 'cartao';
+    }
+
+    // ----- EVENTOS DELEGADOS (cliques nos botões) -----
+    function handleClick(e) {
+      const target = e.target.closest('button');
+      if (!target) return;
+      const acao = target.dataset.acao;
+      const id = target.dataset.id;
+      if (!id) return;
+
+      const vendaIndex = vendas.findIndex(v => v.id === id);
+      if (vendaIndex === -1) return;
+      const venda = vendas[vendaIndex];
+
+      // ações
+      if (acao === 'togglePago') {
+        // dinheiro / à vista
+        venda.pago = !venda.pago;
+        renderizarVendas();
+        return;
+      }
+
+      if (acao === 'togglePix') {
+        venda.pago = !venda.pago;
+        renderizarVendas();
+        return;
+      }
+
+      if (acao === 'toggleParcela') {
+        const parcelaIdx = parseInt(target.dataset.parcela, 10);
+        if (isNaN(parcelaIdx) || !venda.parcelas || parcelaIdx >= venda.parcelas.length) return;
+        venda.parcelas[parcelaIdx].paga = !venda.parcelas[parcelaIdx].paga;
+        renderizarVendas();
+        return;
+      }
+
+      if (acao === 'removerVenda') {
+        vendas = vendas.filter(v => v.id !== id);
+        renderizarVendas();
+        return;
+      }
+    }
+
+    // ----- EXEMPLO / LIMPAR -----
+    function carregarExemplo() {
+      vendas = [
+        {
+          id: gerarId(),
+          nome: 'João Pereira',
+          endereco: 'Av. Central, 123',
+          telefone: '(11) 91234-5678',
+          quantidade: 2,
+          forma: 'cartao',
+          valor: 150.00,
+          pago: false,
+          parcelas: [{ paga: true }, { paga: false }, { paga: false }]
+        },
+        {
+          id: gerarId(),
+          nome: 'Maria Oliveira',
+          endereco: 'Rua das Flores, 45',
+          telefone: '(21) 98765-4321',
+          quantidade: 1,
+          forma: 'pix',
+          valor: 89.90,
+          pago: false,
+          parcelas: []
+        },
+        {
+          id: gerarId(),
+          nome: 'Carlos Souza',
+          endereco: 'Praça da Sé, 10',
+          telefone: '(31) 99887-1122',
+          quantidade: 3,
+          forma: 'dinheiro',
+          valor: 230.00,
+          pago: true,
+          parcelas: []
+        }
+      ];
+      renderizarVendas();
+    }
+
+    function limparTudo() {
+      if (confirm('Remover todas as vendas?')) {
+        vendas = [];
+        renderizarVendas();
+      }
+    }
+
+    // ----- INIT -----
+    document.addEventListener('DOMContentLoaded', function() {
+      renderizarVendas();
+
+      btnAdicionar.addEventListener('click', adicionarVenda);
+
+      // eventos delegados
+      listaVendasDiv.addEventListener('click', handleClick);
+
+      btnExemplo.addEventListener('click', carregarExemplo);
+      btnLimpar.addEventListener('click', limparTudo);
+    });
+
+  })();
+</script>
+</body>
+</html>
